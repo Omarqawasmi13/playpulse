@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Color Sort - PlayPulse Game</title>
+    <meta name="description" content="Color Sort cognitive game for behavioral observation.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        game: {
+                            bg: '#1a0a0a',
+                            card: '#2a1515',
+                            accent: '#f59e0b',
+                            correct: '#22c55e',
+                            wrong: '#ef4444',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Premium Game Styles -->
+    <link rel="stylesheet" href="/css/game-styles.css">
+
+    <style>
+        /* Sunset theme */
+        :root {
+            --bg-dark: #1a0a0a;
+            --bg-mid: #2a1515;
+            --game-primary: #f59e0b;
+            --game-secondary: #f97316;
+        }
+
+        .game-bg-sunset {
+            background: linear-gradient(180deg, #1a0a0a 0%, #2a1515 30%, #3d1c1c 60%, #4a2020 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Warm glow orbs */
+        .game-bg-sunset::before {
+            content: '';
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(249, 115, 22, 0.15) 0%, transparent 70%);
+            bottom: -200px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: sunGlow 6s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes sunGlow {
+
+            0%,
+            100% {
+                transform: translateX(-50%) scale(1);
+                opacity: 0.5;
+            }
+
+            50% {
+                transform: translateX(-50%) scale(1.2);
+                opacity: 0.8;
+            }
+        }
+
+        /* Floating item */
+        .draggable {
+            cursor: grab;
+            user-select: none;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        .draggable:active {
+            cursor: grabbing;
+        }
+
+        .draggable:hover {
+            transform: scale(1.1) translateY(-5px);
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.4));
+        }
+
+        .draggable.dragging {
+            opacity: 0.9;
+            transform: scale(1.15);
+            filter: drop-shadow(0 20px 40px rgba(0, 0, 0, 0.5));
+            z-index: 100;
+        }
+
+        /* Drop zones */
+        .drop-zone {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 24px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .drop-zone:hover {
+            border-color: rgba(255, 255, 255, 0.3);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .drop-zone.drag-over {
+            transform: scale(1.02);
+            border-color: #f59e0b;
+            background: rgba(245, 158, 11, 0.1);
+            box-shadow: 0 0 30px rgba(245, 158, 11, 0.3);
+        }
+
+        .drop-zone.correct-drop {
+            animation: correctPulse 0.5s ease;
+            border-color: #22c55e;
+        }
+
+        .drop-zone.wrong-drop {
+            animation: wrongShake 0.4s ease;
+            border-color: #ef4444;
+        }
+
+        @keyframes correctPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.6);
+            }
+
+            50% {
+                box-shadow: 0 0 0 20px rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
+        }
+
+        @keyframes wrongShake {
+
+            0%,
+            100% {
+                transform: translateX(0);
+            }
+
+            20% {
+                transform: translateX(-8px);
+            }
+
+            40% {
+                transform: translateX(8px);
+            }
+
+            60% {
+                transform: translateX(-8px);
+            }
+
+            80% {
+                transform: translateX(8px);
+            }
+        }
+
+        /* Rule display */
+        .rule-badge {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(249, 115, 22, 0.2));
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            backdrop-filter: blur(8px);
+        }
+
+        .rule-badge.rule-change {
+            animation: ruleFlash 0.5s ease;
+        }
+
+        @keyframes ruleFlash {
+
+            0%,
+            100% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.1);
+                box-shadow: 0 0 40px rgba(245, 158, 11, 0.5);
+            }
+        }
+
+        /* Current item display */
+        .item-display {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 24px;
+            padding: 24px;
+        }
+
+        .item-emoji {
+            font-size: 5rem;
+            filter: drop-shadow(0 10px 20px rgba(0, 0, 0, 0.3));
+            animation: itemFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes itemFloat {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+    </style>
+</head>
+
+<body class="font-sans min-h-screen game-bg-sunset text-white overflow-x-hidden">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 game-bg-sunset flex items-center justify-center z-50">
+        <div class="text-center content-layer">
+            <div class="loader-premium mx-auto mb-6"></div>
+            <p class="text-xl font-medium text-white/80">Getting ready to play...</p>
+            <p class="text-sm text-white/50 mt-2">🎨 Color Sort</p>
+        </div>
+    </div>
+
+    <!-- Game Container -->
+    <div id="gameContainer" class="hidden content-layer">
+        <!-- Header -->
+        <header class="glass-header px-6 py-4 sticky top-0 z-20">
+            <div class="max-w-4xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="/play"
+                        class="w-10 h-10 glass-card-sm flex items-center justify-center hover:scale-110 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </a>
+                    <div>
+                        <h1 class="text-xl font-display font-bold"
+                            style="background: linear-gradient(135deg, #f59e0b, #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            🎨 Color Sort</h1>
+                        <p class="text-xs text-white/50">Sort by the current rule!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button
+                        class="sound-toggle w-10 h-10 glass-card-sm flex items-center justify-center text-xl hover:scale-110 transition"
+                        title="Sound On">🔊</button>
+                    <div class="flex items-center gap-6">
+                        <div class="stat-display">
+                            <div class="label">Score</div>
+                            <div id="scoreDisplay" class="value"
+                                style="background: linear-gradient(135deg, #f59e0b, #f97316); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                                0</div>
+                        </div>
+                        <div class="stat-display">
+                            <div class="label">Item</div>
+                            <div id="itemDisplay" class="text-2xl font-bold text-white">1/20</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Rule Display -->
+        <div id="ruleDisplay" class="text-center py-6 px-4 content-layer">
+            <div class="rule-badge inline-flex items-center gap-3 rounded-2xl px-8 py-4">
+                <span class="text-lg font-medium text-white/70">Sort by:</span>
+                <span id="currentRule" class="text-3xl font-display font-bold" style="color: #f59e0b;">COLOR</span>
+            </div>
+        </div>
+
+        <!-- Game Area -->
+        <main class="px-6 py-4 content-layer">
+            <div class="max-w-2xl mx-auto">
+                <!-- Current Item -->
+                <div class="flex justify-center mb-10">
+                    <div id="currentItem" class="item-display">
+                        <!-- Current item will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- Drop Zones (Bins) -->
+                <div class="grid grid-cols-2 gap-6">
+                    <div id="bin1" class="drop-zone p-8 min-h-36 flex flex-col items-center justify-center">
+                        <div id="bin1Label" class="text-5xl mb-2">🔴</div>
+                        <span class="text-white/50 text-sm font-medium">Red</span>
+                    </div>
+                    <div id="bin2" class="drop-zone p-8 min-h-36 flex flex-col items-center justify-center">
+                        <div id="bin2Label" class="text-5xl mb-2">🔵</div>
+                        <span class="text-white/50 text-sm font-medium">Blue</span>
+                    </div>
+                </div>
+
+                <!-- Feedback -->
+                <div id="feedback" class="text-center mt-8 h-10">
+                    <p id="feedbackText" class="text-xl font-display font-bold"></p>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/sounds.js"></script>
+    <script src="/js/celebration.js"></script>
+    <script src="/js/colorsort.js"></script>
+</body>
+
+</html>

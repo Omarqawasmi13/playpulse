@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reaction Time - PlayPulse Game</title>
+    <meta name="description" content="Reaction Time cognitive game for behavioral observation.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        game: {
+                            bg: '#0a0a1a',
+                            card: '#1a1a2e',
+                            accent: '#22c55e',
+                            danger: '#ef4444',
+                            warning: '#f59e0b',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Premium Game Styles -->
+    <link rel="stylesheet" href="/css/game-styles.css">
+
+    <style>
+        /* Space theme */
+        :root {
+            --bg-dark: #0a0a1a;
+            --bg-mid: #12122a;
+            --bg-light: #1a1a3a;
+            --game-primary: #22c55e;
+            --game-secondary: #4ade80;
+        }
+
+        .game-bg-space {
+            background: radial-gradient(ellipse at center, #12122a 0%, #0a0a1a 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Stars */
+        .game-bg-space::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(1px 1px at 10% 20%, rgba(255, 255, 255, 0.8), transparent),
+                radial-gradient(1px 1px at 20% 50%, rgba(255, 255, 255, 0.6), transparent),
+                radial-gradient(2px 2px at 30% 10%, rgba(255, 255, 255, 0.9), transparent),
+                radial-gradient(1px 1px at 40% 60%, rgba(255, 255, 255, 0.5), transparent),
+                radial-gradient(1px 1px at 50% 30%, rgba(255, 255, 255, 0.7), transparent),
+                radial-gradient(2px 2px at 60% 80%, rgba(255, 255, 255, 0.8), transparent),
+                radial-gradient(1px 1px at 70% 40%, rgba(255, 255, 255, 0.6), transparent),
+                radial-gradient(1px 1px at 80% 70%, rgba(255, 255, 255, 0.5), transparent),
+                radial-gradient(1px 1px at 90% 20%, rgba(255, 255, 255, 0.7), transparent);
+            background-size: 100% 100%;
+            animation: starTwinkle 3s ease-in-out infinite alternate;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes starTwinkle {
+            0% {
+                opacity: 0.7;
+            }
+
+            100% {
+                opacity: 1;
+            }
+        }
+
+        /* Target area */
+        .target-area {
+            width: 280px;
+            height: 280px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
+        .target-area::before {
+            content: '';
+            position: absolute;
+            inset: -20px;
+            border-radius: 50%;
+            border: 1px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        /* Target circle states */
+        .target-circle {
+            width: 180px;
+            height: 180px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.15s ease;
+            position: relative;
+        }
+
+        .target-waiting {
+            background: linear-gradient(135deg, #374151, #1f2937);
+            border: 3px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .target-go {
+            background: radial-gradient(circle at 40% 40%, #4ade80, #22c55e);
+            box-shadow:
+                0 0 40px rgba(34, 197, 94, 0.5),
+                0 0 80px rgba(34, 197, 94, 0.3),
+                inset 0 0 30px rgba(255, 255, 255, 0.1);
+            animation: targetPulse 0.6s ease-out;
+        }
+
+        .target-stop {
+            background: radial-gradient(circle at 40% 40%, #f87171, #ef4444);
+            box-shadow:
+                0 0 40px rgba(239, 68, 68, 0.5),
+                0 0 80px rgba(239, 68, 68, 0.3),
+                inset 0 0 30px rgba(255, 255, 255, 0.1);
+            animation: targetPulse 0.6s ease-out;
+        }
+
+        @keyframes targetPulse {
+            0% {
+                transform: scale(0.8);
+                opacity: 0;
+            }
+
+            50% {
+                transform: scale(1.1);
+            }
+
+            100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* Ripple effect on tap */
+        .ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            animation: rippleEffect 0.6s ease-out forwards;
+            pointer-events: none;
+        }
+
+        @keyframes rippleEffect {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+            }
+
+            100% {
+                width: 300px;
+                height: 300px;
+                opacity: 0;
+                margin: -150px 0 0 -150px;
+            }
+        }
+
+        /* Stats cards */
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 16px;
+            text-align: center;
+        }
+
+        /* Speed lines */
+        .speed-line {
+            position: fixed;
+            width: 2px;
+            height: 50px;
+            background: linear-gradient(to bottom, transparent, rgba(34, 197, 94, 0.5), transparent);
+            animation: speedDash 2s linear infinite;
+            opacity: 0;
+        }
+
+        @keyframes speedDash {
+            0% {
+                transform: translateY(-100vh);
+                opacity: 0;
+            }
+
+            10% {
+                opacity: 0.5;
+            }
+
+            90% {
+                opacity: 0.5;
+            }
+
+            100% {
+                transform: translateY(100vh);
+                opacity: 0;
+            }
+        }
+    </style>
+</head>
+
+<body class="font-sans min-h-screen game-bg-space text-white overflow-hidden">
+    <!-- Speed lines (appear during game) -->
+    <div class="speed-line" style="left: 10%; animation-delay: 0s;"></div>
+    <div class="speed-line" style="left: 30%; animation-delay: 0.5s;"></div>
+    <div class="speed-line" style="left: 70%; animation-delay: 1s;"></div>
+    <div class="speed-line" style="left: 90%; animation-delay: 1.5s;"></div>
+
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 game-bg-space flex items-center justify-center z-50">
+        <div class="text-center content-layer">
+            <div class="loader-premium mx-auto mb-6"></div>
+            <p class="text-xl font-medium text-white/80">Getting ready to play...</p>
+            <p class="text-sm text-white/50 mt-2">⚡ Reaction Time</p>
+        </div>
+    </div>
+
+    <!-- Game Container -->
+    <div id="gameContainer" class="hidden h-screen flex flex-col content-layer">
+        <!-- Header -->
+        <header class="glass-header px-6 py-4 z-20">
+            <div class="max-w-4xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="/play"
+                        class="w-10 h-10 glass-card-sm flex items-center justify-center hover:scale-110 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </a>
+                    <div>
+                        <h1 class="text-xl font-display font-bold"
+                            style="background: linear-gradient(135deg, #22c55e, #4ade80); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            ⚡ Reaction Time</h1>
+                        <p class="text-xs text-white/50">Test your reflexes!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button
+                        class="sound-toggle w-10 h-10 glass-card-sm flex items-center justify-center text-xl hover:scale-110 transition"
+                        title="Sound On">🔊</button>
+                    <div class="flex items-center gap-6">
+                        <div class="stat-display">
+                            <div class="label">Round</div>
+                            <div id="roundDisplay" class="text-2xl font-bold text-white">1/15</div>
+                        </div>
+                        <div class="stat-display">
+                            <div class="label">Avg</div>
+                            <div id="avgTimeDisplay" class="value"
+                                style="background: linear-gradient(135deg, #22c55e, #4ade80); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                                --</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Instructions -->
+        <div class="text-center py-4 content-layer">
+            <p class="text-white/60 font-medium">
+                Tap when you see <span class="text-green-400 font-bold">GREEN</span>!
+                Don't tap on <span class="text-red-400 font-bold">RED</span>!
+            </p>
+        </div>
+
+        <!-- Game Area -->
+        <main class="flex-1 flex items-center justify-center px-6 py-4">
+            <div class="flex flex-col items-center gap-8">
+                <!-- Target Area -->
+                <div id="targetArea" class="target-area">
+                    <div id="targetCircle" class="target-circle target-waiting">
+                        <span id="targetText" class="text-2xl font-bold text-white/60">Wait...</span>
+                    </div>
+                </div>
+
+                <!-- Feedback -->
+                <div id="feedbackArea" class="text-center h-20">
+                    <p id="feedbackText" class="text-3xl font-display font-bold"></p>
+                    <p id="feedbackDetail" class="text-white/50 mt-1"></p>
+                </div>
+
+                <!-- Stats Grid -->
+                <div class="grid grid-cols-3 gap-4 w-full max-w-sm">
+                    <div class="stat-card">
+                        <div class="text-xs text-white/50 uppercase tracking-wide mb-1">Best</div>
+                        <div id="bestTime" class="text-xl font-bold text-green-400">--</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="text-xs text-white/50 uppercase tracking-wide mb-1">Correct</div>
+                        <div id="correctCount" class="text-xl font-bold text-green-400">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="text-xs text-white/50 uppercase tracking-wide mb-1">Errors</div>
+                        <div id="errorCount" class="text-xl font-bold text-red-400">0</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/sounds.js"></script>
+    <script src="/js/celebration.js"></script>
+    <script src="/js/reaction.js"></script>
+</body>
+
+</html>

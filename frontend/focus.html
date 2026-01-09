@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Focus Tracker - PlayPulse Game</title>
+    <meta name="description" content="Focus Tracker cognitive game for behavioral observation.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        game: {
+                            bg: '#0d1117',
+                            card: '#161b22',
+                            accent: '#58a6ff',
+                            target: '#3fb950',
+                            distractor: '#f85149',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Premium Game Styles -->
+    <link rel="stylesheet" href="/css/game-styles.css">
+
+    <style>
+        /* Aurora theme */
+        :root {
+            --bg-dark: #0d1117;
+            --bg-mid: #161b22;
+            --game-primary: #3fb950;
+            --game-secondary: #58a6ff;
+        }
+
+        .game-bg-aurora {
+            background: linear-gradient(180deg, #0d1117 0%, #161b22 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Aurora waves */
+        .game-bg-aurora::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 50%;
+            background:
+                linear-gradient(180deg, rgba(63, 185, 80, 0.1) 0%, transparent 50%),
+                linear-gradient(180deg, rgba(88, 166, 255, 0.08) 0%, transparent 60%);
+            animation: aurora 8s ease-in-out infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes aurora {
+
+            0%,
+            100% {
+                transform: translateY(0) scaleY(1);
+                opacity: 0.6;
+            }
+
+            50% {
+                transform: translateY(-20px) scaleY(1.1);
+                opacity: 1;
+            }
+        }
+
+        /* Game arena */
+        .game-arena {
+            position: relative;
+            touch-action: none;
+            user-select: none;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Target ball */
+        .target-ball {
+            position: absolute;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #6ee7b7, #3fb950 50%, #22c55e);
+            box-shadow:
+                0 0 30px rgba(63, 185, 80, 0.6),
+                0 0 60px rgba(63, 185, 80, 0.3),
+                inset 0 -5px 15px rgba(0, 0, 0, 0.2);
+            transition: none;
+            cursor: pointer;
+        }
+
+        .target-ball.active {
+            animation: targetGlow 1.5s ease-in-out infinite;
+        }
+
+        @keyframes targetGlow {
+
+            0%,
+            100% {
+                box-shadow: 0 0 30px rgba(63, 185, 80, 0.6), 0 0 60px rgba(63, 185, 80, 0.3);
+            }
+
+            50% {
+                box-shadow: 0 0 50px rgba(63, 185, 80, 0.8), 0 0 100px rgba(63, 185, 80, 0.5);
+            }
+        }
+
+        /* Finger indicator */
+        .finger-indicator {
+            position: absolute;
+            width: 55px;
+            height: 55px;
+            border: 3px solid rgba(88, 166, 255, 0.5);
+            border-radius: 50%;
+            pointer-events: none;
+            transform: translate(-50%, -50%);
+            transition: all 0.1s ease;
+        }
+
+        .finger-indicator.tracking {
+            background: rgba(88, 166, 255, 0.2);
+            border-color: #58a6ff;
+            box-shadow: 0 0 20px rgba(88, 166, 255, 0.5);
+        }
+
+        /* Distractor */
+        .distractor {
+            position: absolute;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 35% 35%, #fca5a5, #f85149 50%, #ef4444);
+            box-shadow: 0 0 20px rgba(248, 81, 73, 0.5);
+            pointer-events: none;
+            animation: distractorPulse 0.5s ease-in-out infinite alternate;
+        }
+
+        @keyframes distractorPulse {
+            0% {
+                transform: scale(1);
+            }
+
+            100% {
+                transform: scale(1.1);
+            }
+        }
+
+        /* Focus meter */
+        .focus-meter {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            overflow: hidden;
+        }
+
+        .focus-fill {
+            height: 6px;
+            background: linear-gradient(90deg, #ef4444, #f59e0b, #22c55e);
+            border-radius: 8px;
+            transition: width 0.3s ease;
+        }
+
+        /* Stats grid */
+        .stat-box {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 12px 16px;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body class="font-sans min-h-screen game-bg-aurora text-white overflow-hidden">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 game-bg-aurora flex items-center justify-center z-50">
+        <div class="text-center content-layer">
+            <div class="loader-premium mx-auto mb-6"></div>
+            <p class="text-xl font-medium text-white/80">Getting ready to play...</p>
+            <p class="text-sm text-white/50 mt-2">🎯 Focus Tracker</p>
+        </div>
+    </div>
+
+    <!-- Game Container -->
+    <div id="gameContainer" class="hidden h-screen flex flex-col content-layer">
+        <!-- Header -->
+        <header class="glass-header px-6 py-3 z-20">
+            <div class="max-w-4xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="/play"
+                        class="w-10 h-10 glass-card-sm flex items-center justify-center hover:scale-110 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </a>
+                    <div>
+                        <h1 class="text-xl font-display font-bold"
+                            style="background: linear-gradient(135deg, #3fb950, #58a6ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            🎯 Focus Tracker</h1>
+                        <p class="text-xs text-white/50">Keep your finger on the ball!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button
+                        class="sound-toggle w-10 h-10 glass-card-sm flex items-center justify-center text-xl hover:scale-110 transition"
+                        title="Sound On">🔊</button>
+                    <div class="flex items-center gap-6">
+                        <div class="stat-display">
+                            <div class="label">Time</div>
+                            <div id="timeDisplay" class="text-2xl font-bold text-white tabular-nums">0:30</div>
+                        </div>
+                        <div class="stat-display">
+                            <div class="label">Focus</div>
+                            <div id="focusDisplay" class="value"
+                                style="background: linear-gradient(135deg, #3fb950, #58a6ff); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                                100%</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Instructions -->
+        <div id="instructionBar" class="text-center py-3 content-layer"
+            style="background: linear-gradient(90deg, rgba(63,185,80,0.1), rgba(88,166,255,0.1));">
+            <p id="instruction" class="text-white/70 font-medium">
+                Keep your finger on the <span class="text-green-400 font-bold">green ball</span>!
+            </p>
+        </div>
+
+        <!-- Game Arena -->
+        <main id="gameArena" class="game-arena flex-1 relative overflow-hidden mx-6 my-4">
+            <div id="targetBall" class="target-ball"></div>
+            <div id="fingerIndicator" class="finger-indicator hidden"></div>
+            <!-- Distractors will be added dynamically -->
+        </main>
+
+        <!-- Bottom Stats -->
+        <div class="px-6 py-4 content-layer">
+            <div class="max-w-4xl mx-auto grid grid-cols-3 gap-4">
+                <div class="stat-box">
+                    <div class="text-xs text-white/50 uppercase tracking-wide mb-1">Accuracy</div>
+                    <div id="accuracyDisplay" class="text-xl font-bold text-green-400">100%</div>
+                </div>
+                <div class="stat-box">
+                    <div class="text-xs text-white/50 uppercase tracking-wide mb-1">Distractions</div>
+                    <div id="distractionsDisplay" class="text-xl font-bold text-yellow-400">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="text-xs text-white/50 uppercase tracking-wide mb-1">Score</div>
+                    <div id="scoreDisplay" class="text-xl font-bold text-white">0</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/sounds.js"></script>
+    <script src="/js/celebration.js"></script>
+    <script src="/js/focus.js"></script>
+</body>
+
+</html>

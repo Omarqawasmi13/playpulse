@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Let's Play! - PlayPulse</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+
+        .game-card {
+            transition: all 0.3s ease;
+        }
+
+        .game-card:hover {
+            transform: translateY(-8px) scale(1.02);
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        @keyframes wiggle {
+
+            0%,
+            100% {
+                transform: rotate(-3deg);
+            }
+
+            50% {
+                transform: rotate(3deg);
+            }
+        }
+
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .wiggle {
+            animation: wiggle 2s ease-in-out infinite;
+        }
+
+        .star {
+            position: absolute;
+            font-size: 24px;
+            animation: float 2s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen gradient-bg">
+    <!-- Floating decorations -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden">
+        <span class="star" style="top: 10%; left: 5%; animation-delay: 0s;">⭐</span>
+        <span class="star" style="top: 20%; right: 10%; animation-delay: 0.5s;">🌟</span>
+        <span class="star" style="bottom: 30%; left: 15%; animation-delay: 1s;">✨</span>
+        <span class="star" style="bottom: 15%; right: 20%; animation-delay: 1.5s;">⭐</span>
+    </div>
+
+    <!-- Header -->
+    <header class="relative z-10 px-6 py-6">
+        <div class="max-w-4xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="text-4xl wiggle">🎮</div>
+                <span class="text-3xl font-bold text-white drop-shadow-lg">PlayPulse</span>
+            </div>
+            <a href="/dashboard"
+                class="bg-white/20 hover:bg-white/30 text-white px-4 py-2 rounded-full text-sm font-medium backdrop-blur transition">
+                Parent Mode →
+            </a>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="relative z-10 px-6 py-8">
+        <div class="max-w-4xl mx-auto">
+            <!-- Welcome -->
+            <div class="text-center mb-12">
+                <h1 class="text-5xl md:text-6xl font-bold text-white drop-shadow-lg mb-4">
+                    Let's Play! 🎉
+                </h1>
+                <p class="text-xl text-white/90">Choose a fun game to play!</p>
+            </div>
+
+            <!-- Adventure Mode CTA -->
+            <div class="mb-12 transform hover:scale-[1.02] transition-transform duration-300">
+                <a href="/adventure"
+                    class="block bg-gradient-to-r from-violet-600 via-purple-600 to-indigo-600 rounded-[2.5rem] p-1 shadow-2xl relative overflow-hidden group">
+                    <!-- Animated border glow -->
+                    <div
+                        class="absolute inset-0 bg-gradient-to-r from-yellow-400 via-pink-500 to-cyan-400 opacity-0 group-hover:opacity-100 transition-opacity duration-500 animate-gradient-xy">
+                    </div>
+
+                    <div
+                        class="relative bg-gray-900 rounded-[2.3rem] px-8 py-10 flex flex-col md:flex-row items-center justify-between overflow-hidden">
+                        <!-- Background decoration -->
+                        <div
+                            class="absolute inset-0 opacity-20 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')]">
+                        </div>
+
+                        <div class="flex items-center gap-6 z-10 mb-6 md:mb-0">
+                            <div class="text-7xl animate-bounce">🗺️</div>
+                            <div class="text-left">
+                                <h2 class="text-3xl md:text-4xl font-bold text-white mb-2">Adventure Mode</h2>
+                                <p class="text-purple-200 text-lg">Travel through the map and unlock new levels!</p>
+                            </div>
+                        </div>
+
+                        <div
+                            class="z-10 bg-white text-purple-700 px-8 py-4 rounded-full font-bold text-xl shadow-lg group-hover:shadow-white/20 transition-shadow">
+                            Start Journey →
+                        </div>
+                    </div>
+                </a>
+            </div>
+
+            <!-- Quick Play Title -->
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="text-2xl font-bold text-white drop-shadow-md">Quick Play</h2>
+                <span class="text-white/60 text-sm">Practice individual games</span>
+            </div>
+
+            <!-- Games -->
+            <div class="grid md:grid-cols-3 gap-6 mb-8">
+                <!-- Shape Matcher -->
+                <a href="/game" class="game-card bg-white rounded-3xl p-8 shadow-xl text-center hover:shadow-2xl">
+                    <div class="text-7xl mb-4 float">🔷</div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Shape Matcher</h2>
+                    <p class="text-gray-500">Find the matching shape!</p>
+                    <div
+                        class="mt-4 inline-block px-6 py-2 bg-gradient-to-r from-pink-500 to-purple-500 text-white rounded-full font-medium">
+                        Play!
+                    </div>
+                </a>
+
+                <!-- Memory Cards -->
+                <a href="/memory" class="game-card bg-white rounded-3xl p-8 shadow-xl text-center hover:shadow-2xl">
+                    <div class="text-7xl mb-4 float" style="animation-delay: 0.5s;">🃏</div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Memory Cards</h2>
+                    <p class="text-gray-500">Find all the pairs!</p>
+                    <div
+                        class="mt-4 inline-block px-6 py-2 bg-gradient-to-r from-cyan-500 to-blue-500 text-white rounded-full font-medium">
+                        Play!
+                    </div>
+                </a>
+
+                <!-- Color Sort -->
+                <a href="/colorsort" class="game-card bg-white rounded-3xl p-8 shadow-xl text-center hover:shadow-2xl">
+                    <div class="text-7xl mb-4 float" style="animation-delay: 1s;">🎨</div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Color Sort</h2>
+                    <p class="text-gray-500">Sort by color and shape!</p>
+                    <div
+                        class="mt-4 inline-block px-6 py-2 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-full font-medium">
+                        Play!
+                    </div>
+                </a>
+            </div>
+
+            <!-- More Games -->
+            <h2 class="text-2xl font-bold text-white text-center mb-6 drop-shadow-lg">More Games! 🚀</h2>
+            <div class="grid md:grid-cols-3 gap-6">
+                <!-- Reaction Time -->
+                <a href="/reaction" class="game-card bg-white rounded-3xl p-8 shadow-xl text-center hover:shadow-2xl">
+                    <div class="text-7xl mb-4 float" style="animation-delay: 0.2s;">⚡</div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Reaction Time</h2>
+                    <p class="text-gray-500">How fast can you react?</p>
+                    <div
+                        class="mt-4 inline-block px-6 py-2 bg-gradient-to-r from-green-500 to-emerald-500 text-white rounded-full font-medium">
+                        Play!
+                    </div>
+                </a>
+
+                <!-- Pattern Memory -->
+                <a href="/pattern" class="game-card bg-white rounded-3xl p-8 shadow-xl text-center hover:shadow-2xl">
+                    <div class="text-7xl mb-4 float" style="animation-delay: 0.7s;">🧩</div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Pattern Memory</h2>
+                    <p class="text-gray-500">Remember the pattern!</p>
+                    <div
+                        class="mt-4 inline-block px-6 py-2 bg-gradient-to-r from-rose-500 to-pink-500 text-white rounded-full font-medium">
+                        Play!
+                    </div>
+                </a>
+
+                <!-- Focus Tracker -->
+                <a href="/focus" class="game-card bg-white rounded-3xl p-8 shadow-xl text-center hover:shadow-2xl">
+                    <div class="text-7xl mb-4 float" style="animation-delay: 1.2s;">🎯</div>
+                    <h2 class="text-2xl font-bold text-gray-800 mb-2">Focus Tracker</h2>
+                    <p class="text-gray-500">Keep your focus sharp!</p>
+                    <div
+                        class="mt-4 inline-block px-6 py-2 bg-gradient-to-r from-blue-500 to-indigo-500 text-white rounded-full font-medium">
+                        Play!
+                    </div>
+                </a>
+            </div>
+        </div>
+    </main>
+</body>
+
+</html>

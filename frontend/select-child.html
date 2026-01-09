@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Who's Playing? - PlayPulse</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .gradient-bg {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
+        }
+
+        .child-card {
+            transition: all 0.3s ease;
+        }
+
+        .child-card:hover {
+            transform: translateY(-5px) scale(1.02);
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+
+<body class="min-h-screen gradient-bg">
+    <!-- Loading -->
+    <div id="loadingState" class="min-h-screen flex items-center justify-center">
+        <div class="w-10 h-10 border-4 border-white border-t-transparent rounded-full animate-spin"></div>
+    </div>
+
+    <!-- Main Content -->
+    <div id="mainContent" class="hidden min-h-screen px-6 py-12">
+        <div class="max-w-2xl mx-auto">
+            <!-- Header -->
+            <div class="text-center mb-12">
+                <div class="text-7xl mb-6 float">👦👧</div>
+                <h1 class="text-4xl md:text-5xl font-bold text-white drop-shadow-lg mb-4">
+                    Who's Playing?
+                </h1>
+                <p class="text-xl text-white/80">Choose who will play today</p>
+            </div>
+
+            <!-- Children List -->
+            <div id="childrenGrid" class="grid sm:grid-cols-2 gap-4 mb-8">
+                <!-- Children will be loaded here -->
+            </div>
+
+            <!-- Add Child -->
+            <div id="addChildSection" class="bg-white/10 backdrop-blur rounded-2xl p-6">
+                <h3 class="text-white font-semibold mb-4">Add a New Child</h3>
+                <div class="flex gap-3">
+                    <input type="text" id="newChildName" placeholder="Child's name"
+                        class="flex-1 px-4 py-3 rounded-xl border-0 focus:ring-2 focus:ring-white/50 outline-none">
+                    <button id="addChildBtn"
+                        class="px-6 py-3 bg-white text-purple-600 rounded-xl font-semibold hover:bg-white/90 transition">
+                        Add
+                    </button>
+                </div>
+            </div>
+
+            <!-- Back Link -->
+            <div class="text-center mt-8">
+                <a href="/" class="text-white/70 hover:text-white transition">← Back to Home</a>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let children = [];
+
+        async function loadChildren() {
+            try {
+                // Check auth first
+                const authRes = await fetch('/api/auth/me', { credentials: 'include' });
+                const authData = await authRes.json();
+
+                if (!authData.success || !authData.authenticated) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                // Fetch children
+                const res = await fetch('/api/auth/children', { credentials: 'include' });
+                const data = await res.json();
+
+                children = data.children || [];
+                renderChildren();
+
+                // Show content
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('mainContent').classList.remove('hidden');
+
+            } catch (err) {
+                window.location.href = '/login';
+            }
+        }
+
+        function renderChildren() {
+            const grid = document.getElementById('childrenGrid');
+
+            if (children.length === 0) {
+                grid.innerHTML = `
+                    <div class="col-span-full text-center py-8">
+                        <div class="text-5xl mb-4">🎈</div>
+                        <p class="text-white/80">No children added yet!</p>
+                        <p class="text-white/60 text-sm">Add a child below to get started</p>
+                    </div>
+                `;
+                return;
+            }
+
+            const colors = ['from-pink-500 to-rose-500', 'from-cyan-500 to-blue-500', 'from-amber-500 to-orange-500', 'from-green-500 to-emerald-500', 'from-purple-500 to-violet-500'];
+            const emojis = ['🌟', '🎈', '🌈', '🎨', '🎭', '🦋', '🌸', '⭐'];
+
+            grid.innerHTML = children.map((child, i) => `
+                <button onclick="selectChild('${child.id}')"
+                    class="child-card bg-gradient-to-br ${colors[i % colors.length]} rounded-2xl p-6 text-white text-left shadow-xl hover:shadow-2xl">
+                    <div class="text-4xl mb-3">${emojis[i % emojis.length]}</div>
+                    <h3 class="text-2xl font-bold">${child.name}</h3>
+                    <p class="text-white/70 text-sm mt-1">Tap to play!</p>
+                </button>
+            `).join('');
+        }
+
+        function selectChild(childId) {
+            // Store selected child
+            localStorage.setItem('playpulse_child_id', childId);
+
+            // Go to play area
+            window.location.href = '/play';
+        }
+
+        // Add child
+        document.getElementById('addChildBtn').addEventListener('click', async () => {
+            const name = document.getElementById('newChildName').value.trim();
+            if (!name) return;
+
+            try {
+                const res = await fetch('/api/auth/children', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ name })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    children.push(data.child);
+                    renderChildren();
+                    document.getElementById('newChildName').value = '';
+                }
+            } catch (err) {
+                console.error('Failed to add child:', err);
+            }
+        });
+
+        // Enter key to add
+        document.getElementById('newChildName').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                document.getElementById('addChildBtn').click();
+            }
+        });
+
+        loadChildren();
+    </script>
+</body>
+
+</html>

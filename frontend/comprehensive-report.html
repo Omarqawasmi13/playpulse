@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Behavioral Report - PlayPulse</title>
+    <meta name="description" content="Comprehensive behavioral observation report from PlayPulse cognitive games.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        calm: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                        },
+                        indicator: {
+                            low: '#10b981',
+                            moderate: '#f59e0b',
+                            high: '#ef4444',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .gradient-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        .indicator-card {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s ease;
+        }
+
+        .indicator-card:hover {
+            transform: translateY(-2px);
+        }
+
+        .level-badge {
+            display: inline-flex;
+            align-items: center;
+            padding: 6px 16px;
+            border-radius: 9999px;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .level-low {
+            background: #d1fae5;
+            color: #059669;
+        }
+
+        .level-moderate {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .level-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .game-card {
+            background: white;
+            border-radius: 16px;
+            border: 1px solid #e5e7eb;
+            overflow: hidden;
+            transition: box-shadow 0.2s ease;
+        }
+
+        .game-card:hover {
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+        }
+
+        .game-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid #f3f4f6;
+            background: #fafafa;
+        }
+
+        .contribution-bar {
+            height: 6px;
+            border-radius: 3px;
+            background: #e5e7eb;
+            overflow: hidden;
+        }
+
+        .contribution-fill {
+            height: 100%;
+            border-radius: 3px;
+            transition: width 0.5s ease;
+        }
+
+        .disclaimer-banner {
+            background: linear-gradient(135deg, #fef3c7, #fde68a);
+            border: 1px solid #f59e0b;
+        }
+
+        @media print {
+            .no-print {
+                display: none !important;
+            }
+
+            body {
+                background: white;
+            }
+        }
+    </style>
+</head>
+
+<body class="font-sans min-h-screen bg-gradient-to-br from-slate-50 to-blue-50">
+    <!-- Loading State -->
+    <div id="loadingState" class="min-h-screen flex items-center justify-center">
+        <div class="text-center">
+            <div class="w-16 h-16 border-4 border-calm-500 border-t-transparent rounded-full animate-spin mx-auto mb-4">
+            </div>
+            <p class="text-lg text-gray-600">Generating your behavioral report...</p>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div id="errorState" class="hidden min-h-screen flex items-center justify-center p-4">
+        <div class="text-center max-w-md">
+            <div class="text-6xl mb-4">📊</div>
+            <h1 class="text-2xl font-bold text-gray-800 mb-2">Report Not Available</h1>
+            <p id="errorMessage" class="text-gray-600 mb-6">We need more game data to generate a comprehensive report.
+            </p>
+            <a href="/play"
+                class="inline-block px-6 py-3 bg-calm-500 text-white rounded-xl font-semibold hover:bg-calm-600 transition">
+                Play Games
+            </a>
+        </div>
+    </div>
+
+    <!-- Report Content -->
+    <div id="reportContent" class="hidden">
+        <!-- Header -->
+        <header class="gradient-header text-white px-6 py-8">
+            <div class="max-w-4xl mx-auto">
+                <div class="flex items-center gap-3 mb-4">
+                    <a href="/dashboard" class="text-white/80 hover:text-white transition no-print">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </a>
+                    <div>
+                        <h1 class="text-2xl font-bold">Behavioral Observation Report</h1>
+                        <p class="text-white/80 text-sm">PlayPulse Assessment Summary</p>
+                    </div>
+                </div>
+                <p id="reportDate" class="text-white/70 text-sm">Generated on <span id="dateValue">--</span></p>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="px-4 py-8 -mt-4">
+            <div class="max-w-4xl mx-auto space-y-6">
+
+                <!-- CRITICAL DISCLAIMER -->
+                <div class="disclaimer-banner rounded-2xl p-5 fade-in">
+                    <div class="flex gap-4">
+                        <div class="text-3xl">⚠️</div>
+                        <div>
+                            <h3 class="font-bold text-amber-900 mb-2">Important: Not a Medical Diagnosis</h3>
+                            <p class="text-amber-800 text-sm leading-relaxed">
+                                This report provides <strong>behavioral observations only</strong>. It is NOT a medical,
+                                psychological, or developmental diagnosis. These observations are meant to highlight
+                                patterns that may be worth discussing with qualified professionals (pediatricians,
+                                child psychologists, or educational specialists) if you have concerns.
+                            </p>
+                            <p class="text-amber-700 text-sm mt-2">
+                                Every child develops differently. Variations in game performance are normal.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- THREE INDICATORS SECTION -->
+                <div class="bg-white rounded-3xl shadow-lg p-6 md:p-8 fade-in delay-1">
+                    <h2 class="text-xl font-bold text-gray-800 mb-6">Behavioral Indicators</h2>
+
+                    <div class="grid md:grid-cols-3 gap-6" id="indicatorsGrid">
+                        <!-- Stress Indicator -->
+                        <div class="indicator-card border-l-4 border-green-400" id="stressCard">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="text-2xl">😊</span>
+                                <div>
+                                    <h3 class="font-semibold text-gray-800">Stress Patterns</h3>
+                                    <p class="text-xs text-gray-500">Response & performance under pressure</p>
+                                </div>
+                            </div>
+                            <div id="stressLevel" class="level-badge level-low">Low</div>
+                            <p id="stressDesc" class="text-sm text-gray-600 mt-3">Relaxed approach observed.</p>
+                        </div>
+
+                        <!-- Attention Indicator -->
+                        <div class="indicator-card border-l-4 border-amber-400" id="attentionCard">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="text-2xl">🎯</span>
+                                <div>
+                                    <h3 class="font-semibold text-gray-800">Attention Patterns</h3>
+                                    <p class="text-xs text-gray-500">Focus & consistency observations</p>
+                                </div>
+                            </div>
+                            <div id="attentionLevel" class="level-badge level-low">Low</div>
+                            <p id="attentionDesc" class="text-sm text-gray-600 mt-3">Consistent focus observed.</p>
+                        </div>
+
+                        <!-- Interaction Indicator -->
+                        <div class="indicator-card border-l-4 border-blue-400" id="interactionCard">
+                            <div class="flex items-center gap-3 mb-3">
+                                <span class="text-2xl">🔄</span>
+                                <div>
+                                    <h3 class="font-semibold text-gray-800">Flexibility Patterns</h3>
+                                    <p class="text-xs text-gray-500">Adaptation to changing rules</p>
+                                </div>
+                            </div>
+                            <div id="interactionLevel" class="level-badge level-low">Low</div>
+                            <p id="interactionDesc" class="text-sm text-gray-600 mt-3">Good adaptation observed.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUMMARY SECTION -->
+                <div class="bg-white rounded-3xl shadow-lg p-6 md:p-8 fade-in delay-2">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4">Summary</h2>
+                    <p id="overallSummary" class="text-gray-700 leading-relaxed mb-6">
+                        Loading summary...
+                    </p>
+
+                    <!-- Strengths -->
+                    <div class="mb-6">
+                        <h3 class="font-semibold text-green-700 mb-3 flex items-center gap-2">
+                            <span>✨</span> Strengths Observed
+                        </h3>
+                        <ul id="strengthsList" class="space-y-2">
+                            <!-- Strengths will be rendered here -->
+                        </ul>
+                    </div>
+
+                    <!-- Areas to Explore -->
+                    <div id="areasSection" class="hidden">
+                        <h3 class="font-semibold text-amber-700 mb-3 flex items-center gap-2">
+                            <span>💡</span> Areas to Explore
+                        </h3>
+                        <ul id="areasList" class="space-y-2">
+                            <!-- Areas will be rendered here -->
+                        </ul>
+                        <p class="text-sm text-gray-500 mt-3 italic">
+                            These are observations only. Consider discussing with a professional if you have concerns.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- INDIVIDUAL GAME REPORTS -->
+                <div class="fade-in delay-3">
+                    <h2 class="text-xl font-bold text-gray-800 mb-4 px-2">Game-by-Game Breakdown</h2>
+                    <div id="gameReportsGrid" class="grid md:grid-cols-2 gap-4">
+                        <!-- Game reports will be rendered here -->
+                    </div>
+                </div>
+
+                <!-- ACTIONS -->
+                <div class="flex flex-col sm:flex-row gap-4 pt-4 no-print">
+                    <a href="/play"
+                        class="flex-1 py-4 bg-gradient-to-r from-calm-500 to-purple-500 text-white rounded-2xl font-semibold text-center hover:opacity-90 transition">
+                        Play More Games
+                    </a>
+                    <button onclick="window.print()"
+                        class="flex-1 py-4 bg-white text-gray-700 border border-gray-200 rounded-2xl font-semibold text-center hover:bg-gray-50 transition">
+                        Print Report
+                    </button>
+                </div>
+
+                <!-- Footer -->
+                <p class="text-center text-sm text-gray-400 pt-4">
+                    PlayPulse © 2026 • Behavioral observation tool for educational purposes only
+                </p>
+            </div>
+        </main>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script src="js/comprehensive-report.js"></script>
+</body>
+
+</html>

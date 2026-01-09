@@ -1,0 +1,22 @@
+# PlayPulse Backend Dependencies
+
+# Flask Framework
+Flask==3.0.0
+Flask-CORS==4.0.0
+
+# Supabase Client - using version 1.x for stability
+# Version 2.x has breaking changes with proxy argument
+supabase==1.2.0
+
+# Environment variables
+python-dotenv==1.0.0
+
+# Date/time handling (included with Python, but listed for clarity)
+# datetime is built-in
+
+# AI Analysis
+google-generativeai==0.3.2
+
+# Development
+# Uncomment for production:
+# gunicorn==21.2.0

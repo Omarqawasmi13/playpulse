@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Island Adventure - PlayPulse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Fredoka', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Ocean Background */
+        .ocean-bg {
+            background: linear-gradient(180deg, 
+                #87CEEB 0%,      /* Sky blue */
+                #00CED1 15%,     /* Light turquoise */
+                #20B2AA 35%,     /* Sea green */
+                #008B8B 60%,     /* Dark cyan */
+                #006994 100%    /* Deep ocean */
+            );
+            min-height: 100vh;
+            position: relative;
+        }
+
+        /* Sun */
+        .sun {
+            position: fixed;
+            top: 20px;
+            right: 40px;
+            width: 80px;
+            height: 80px;
+            background: radial-gradient(circle, #FFD700 40%, #FFA500 70%, transparent 100%);
+            border-radius: 50%;
+            box-shadow: 0 0 60px #FFD700, 0 0 100px #FFA500;
+            animation: sunPulse 4s ease-in-out infinite;
+            z-index: 5;
+        }
+
+        @keyframes sunPulse {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.1); opacity: 0.9; }
+        }
+
+        /* Clouds */
+        .cloud {
+            position: fixed;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50px;
+            filter: blur(2px);
+            z-index: 4;
+        }
+
+        .cloud::before, .cloud::after {
+            content: '';
+            position: absolute;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+        }
+
+        .cloud-1 {
+            width: 120px;
+            height: 40px;
+            top: 60px;
+            left: 10%;
+            animation: cloudFloat 25s linear infinite;
+        }
+
+        .cloud-1::before {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 20px;
+        }
+
+        .cloud-1::after {
+            width: 60px;
+            height: 60px;
+            top: -30px;
+            left: 50px;
+        }
+
+        .cloud-2 {
+            width: 100px;
+            height: 35px;
+            top: 100px;
+            left: 60%;
+            animation: cloudFloat 30s linear infinite reverse;
+        }
+
+        .cloud-2::before {
+            width: 40px;
+            height: 40px;
+            top: -20px;
+            left: 15px;
+        }
+
+        .cloud-2::after {
+            width: 50px;
+            height: 50px;
+            top: -25px;
+            left: 45px;
+        }
+
+        @keyframes cloudFloat {
+            0% { transform: translateX(-100px); }
+            100% { transform: translateX(calc(100vw + 100px)); }
+        }
+
+        /* Waves at bottom */
+        .waves {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 80px;
+            z-index: 3;
+            overflow: hidden;
+        }
+
+        .wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath fill='%23006994' d='M0,60 C150,120 350,0 600,60 C850,120 1050,0 1200,60 L1200,120 L0,120 Z'/%3E%3C/svg%3E") repeat-x;
+            background-size: 600px 100%;
+            animation: waveMove 8s linear infinite;
+            opacity: 0.6;
+        }
+
+        .wave:nth-child(2) {
+            bottom: 5px;
+            animation: waveMove 10s linear infinite reverse;
+            opacity: 0.4;
+            background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 120'%3E%3Cpath fill='%23004d6d' d='M0,60 C150,120 350,0 600,60 C850,120 1050,0 1200,60 L1200,120 L0,120 Z'/%3E%3C/svg%3E") repeat-x;
+            background-size: 600px 100%;
+        }
+
+        @keyframes waveMove {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-600px); }
+        }
+
+        /* Map Container */
+        .map-container {
+            position: relative;
+            z-index: 10;
+            padding: 100px 20px 120px;
+            min-height: 100vh;
+        }
+
+        /* Treasure Map Path */
+        .map-path {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .treasure-path {
+            fill: none;
+            stroke: rgba(139, 90, 43, 0.6);
+            stroke-width: 8;
+            stroke-dasharray: 20 10;
+            stroke-linecap: round;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.3));
+        }
+
+        .treasure-path-glow {
+            fill: none;
+            stroke: rgba(255, 215, 0, 0.3);
+            stroke-width: 16;
+            stroke-linecap: round;
+            filter: blur(4px);
+        }
+
+        /* Island Node */
+        .island-node {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            cursor: pointer;
+            transition: transform 0.3s ease;
+            z-index: 15;
+        }
+
+        .island-node:hover:not(.locked) {
+            transform: scale(1.1);
+        }
+
+        .island-node.locked {
+            opacity: 0.5;
+            filter: grayscale(0.7);
+            cursor: not-allowed;
+        }
+
+        .island-base {
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90px;
+            height: 45px;
+            background: linear-gradient(180deg, #F4D03F 0%, #E6B800 50%, #C9A227 100%);
+            border-radius: 50%;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .island-base::after {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 10%;
+            width: 80%;
+            height: 60%;
+            background: linear-gradient(180deg, #F5E6AB 0%, #F4D03F 100%);
+            border-radius: 50%;
+        }
+
+        .palm-tree {
+            position: absolute;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 40px;
+            filter: drop-shadow(2px 2px 2px rgba(0,0,0,0.2));
+            animation: palmSway 3s ease-in-out infinite;
+        }
+
+        @keyframes palmSway {
+            0%, 100% { transform: translateX(-50%) rotate(-3deg); }
+            50% { transform: translateX(-50%) rotate(3deg); }
+        }
+
+        .stage-icon {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 28px;
+            z-index: 2;
+        }
+
+        .stage-number {
+            position: absolute;
+            bottom: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0,0,0,0.7);
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            white-space: nowrap;
+        }
+
+        .island-node.current .island-base {
+            animation: currentPulse 2s ease-in-out infinite;
+        }
+
+        @keyframes currentPulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.7), 0 8px 20px rgba(0,0,0,0.3); }
+            50% { box-shadow: 0 0 0 15px rgba(255, 215, 0, 0), 0 8px 20px rgba(0,0,0,0.3); }
+        }
+
+        .island-node.completed .island-base::before {
+            content: '✓';
+            position: absolute;
+            top: -30px;
+            right: -10px;
+            background: #22C55E;
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            z-index: 10;
+        }
+
+        /* Bonus Treasure */
+        .bonus-node {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            cursor: pointer;
+            z-index: 15;
+        }
+
+        .treasure-chest {
+            font-size: 50px;
+            animation: chestBounce 2s ease-in-out infinite, chestGlow 1.5s ease-in-out infinite alternate;
+            filter: drop-shadow(0 0 10px gold);
+        }
+
+        @keyframes chestBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        @keyframes chestGlow {
+            0% { filter: drop-shadow(0 0 5px gold); }
+            100% { filter: drop-shadow(0 0 20px gold) brightness(1.2); }
+        }
+
+        /* Ship Player */
+        .ship-player {
+            position: absolute;
+            font-size: 50px;
+            z-index: 20;
+            transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            filter: drop-shadow(3px 3px 5px rgba(0,0,0,0.4));
+            animation: shipFloat 2s ease-in-out infinite;
+        }
+
+        @keyframes shipFloat {
+            0%, 100% { transform: translateY(0) rotate(-2deg); }
+            50% { transform: translateY(-8px) rotate(2deg); }
+        }
+
+        .ship-wake {
+            position: absolute;
+            width: 60px;
+            height: 20px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.6), transparent);
+            border-radius: 50%;
+            animation: wakeSpread 1s ease-out infinite;
+            z-index: 19;
+        }
+
+        @keyframes wakeSpread {
+            0% { opacity: 0.8; transform: scale(0.5); }
+            100% { opacity: 0; transform: scale(1.5); }
+        }
+
+        /* Animated Sea Creatures */
+        .sea-creature {
+            position: fixed;
+            z-index: 6;
+            pointer-events: none;
+        }
+
+        .parrot {
+            top: 15%;
+            animation: parrotFly 12s ease-in-out infinite;
+            font-size: 40px;
+        }
+
+        @keyframes parrotFly {
+            0% { left: -50px; transform: scaleX(1) translateY(0); }
+            45% { transform: scaleX(1) translateY(-30px); }
+            50% { left: calc(100% + 50px); transform: scaleX(-1) translateY(0); }
+            95% { transform: scaleX(-1) translateY(-30px); }
+            100% { left: -50px; transform: scaleX(1) translateY(0); }
+        }
+
+        .fish {
+            bottom: 100px;
+            left: 20%;
+            font-size: 35px;
+            animation: fishJump 4s ease-in-out infinite;
+        }
+
+        @keyframes fishJump {
+            0%, 100% { transform: translateY(0) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            50% { transform: translateY(-80px) rotate(-30deg); opacity: 1; }
+            90% { opacity: 1; }
+        }
+
+        .fish-2 {
+            left: 70%;
+            animation-delay: 2s;
+        }
+
+        .octopus {
+            bottom: 60px;
+            right: 10%;
+            font-size: 45px;
+            animation: octopusSwim 6s ease-in-out infinite;
+        }
+
+        @keyframes octopusSwim {
+            0%, 100% { transform: translateX(0) translateY(0); }
+            25% { transform: translateX(-20px) translateY(-10px); }
+            50% { transform: translateX(0) translateY(-5px); }
+            75% { transform: translateX(20px) translateY(-15px); }
+        }
+
+        .crab {
+            bottom: 85px;
+            left: 5%;
+            font-size: 30px;
+            animation: crabWalk 8s linear infinite;
+        }
+
+        @keyframes crabWalk {
+            0% { left: 5%; }
+            50% { left: 15%; }
+            100% { left: 5%; }
+        }
+
+        /* Header */
+        .adventure-header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 50;
+            background: linear-gradient(180deg, rgba(139, 90, 43, 0.95) 0%, rgba(101, 67, 33, 0.9) 100%);
+            border-bottom: 4px solid #8B5A2B;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+        }
+
+        .header-inner {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .back-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: #F4D03F;
+            text-decoration: none;
+            font-weight: 600;
+            transition: color 0.3s;
+        }
+
+        .back-btn:hover {
+            color: #FFD700;
+        }
+
+        .coins-display {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(0,0,0,0.3);
+            padding: 8px 16px;
+            border-radius: 25px;
+            border: 2px solid #F4D03F;
+        }
+
+        .coins-display span {
+            font-weight: 700;
+            color: #FFD700;
+            font-size: 18px;
+        }
+
+        /* Nodes Grid */
+        .nodes-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 80px;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        .node-row {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+            position: relative;
+        }
+
+        .node-row.left {
+            justify-content: flex-start;
+            padding-left: 20px;
+        }
+
+        .node-row.right {
+            justify-content: flex-end;
+            padding-right: 20px;
+        }
+
+        .node-row.center {
+            justify-content: center;
+        }
+
+        /* Modal */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            backdrop-filter: blur(5px);
+            z-index: 100;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .modal-overlay.active {
+            display: flex;
+            opacity: 1;
+        }
+
+        .modal-content {
+            background: linear-gradient(180deg, #F5E6AB 0%, #E6C67C 100%);
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            border: 4px solid #8B5A2B;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+            transform: scale(0.9);
+            transition: transform 0.3s;
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-icon {
+            font-size: 70px;
+            margin-bottom: 15px;
+            animation: bounce 1s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .modal-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: #5D4037;
+            margin-bottom: 10px;
+        }
+
+        .modal-desc {
+            color: #795548;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+
+        .difficulty-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+
+        .difficulty-1 { background: #4CAF50; color: white; }
+        .difficulty-2 { background: #FF9800; color: white; }
+        .difficulty-3 { background: #F44336; color: white; }
+
+        .play-btn {
+            width: 100%;
+            padding: 16px;
+            background: linear-gradient(180deg, #8B5A2B 0%, #654321 100%);
+            color: #FFD700;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .play-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(139, 90, 43, 0.5);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #8D6E63;
+            margin-top: 15px;
+            cursor: pointer;
+            font-size: 14px;
+            font-family: 'Fredoka', sans-serif;
+        }
+
+        .close-btn:hover {
+            color: #5D4037;
+        }
+
+        /* Responsive */
+        @media (max-width: 640px) {
+            .island-node {
+                width: 80px;
+                height: 80px;
+            }
+
+            .island-base {
+                width: 70px;
+                height: 35px;
+            }
+
+            .palm-tree {
+                font-size: 32px;
+                bottom: 25px;
+            }
+
+            .stage-icon {
+                font-size: 22px;
+            }
+
+            .ship-player {
+                font-size: 40px;
+            }
+
+            .nodes-container {
+                gap: 60px;
+            }
+
+            .sun {
+                width: 60px;
+                height: 60px;
+                top: 70px;
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body class="ocean-bg">
+    <!-- Sun -->
+    <div class="sun"></div>
+
+    <!-- Clouds -->
+    <div class="cloud cloud-1"></div>
+    <div class="cloud cloud-2"></div>
+
+    <!-- Sea Creatures -->
+    <div class="sea-creature parrot">🦜</div>
+    <div class="sea-creature fish">🐟</div>
+    <div class="sea-creature fish fish-2">🐠</div>
+    <div class="sea-creature octopus">🐙</div>
+    <div class="sea-creature crab">🦀</div>
+
+    <!-- Waves -->
+    <div class="waves">
+        <div class="wave"></div>
+        <div class="wave"></div>
+    </div>
+
+    <!-- Header -->
+    <header class="adventure-header">
+        <div class="header-inner">
+            <a href="/play" class="back-btn">
+                <span>⬅️</span>
+                <span>Back</span>
+            </a>
+            <div class="coins-display">
+                <span>🪙</span>
+                <span id="totalCoins">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- Ship Player -->
+    <div class="ship-player" id="shipPlayer">⛵</div>
+    <div class="ship-wake" id="shipWake"></div>
+
+    <!-- Map Container -->
+    <main class="map-container">
+        <!-- SVG Path Layer -->
+        <svg class="map-path" id="pathSvg">
+            <path class="treasure-path-glow" id="pathGlow"></path>
+            <path class="treasure-path" id="pathLine"></path>
+        </svg>
+
+        <!-- Nodes -->
+        <div class="nodes-container" id="nodesContainer">
+            <!-- Nodes injected by JS -->
+        </div>
+    </main>
+
+    <!-- Level Modal -->
+    <div class="modal-overlay" id="levelModal">
+        <div class="modal-content">
+            <div class="modal-icon" id="modalIcon"></div>
+            <h2 class="modal-title" id="modalTitle"></h2>
+            <p class="modal-desc" id="modalDesc"></p>
+            <div class="difficulty-badge" id="modalDifficulty"></div>
+            <button class="play-btn" id="playBtn">Set Sail! ⛵</button>
+            <button class="close-btn" onclick="closeModal()">Cancel</button>
+        </div>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/adventure.js"></script>
+</body>
+
+</html>

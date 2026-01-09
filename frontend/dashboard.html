@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Parent Dashboard - PlayPulse</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Background */
+        .dashboard-bg {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .dashboard-bg::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle at 30% 30%, rgba(99, 102, 241, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 70% 70%, rgba(139, 92, 246, 0.1) 0%, transparent 50%);
+            animation: slowFloat 20s ease-in-out infinite;
+        }
+
+        @keyframes slowFloat {
+
+            0%,
+            100% {
+                transform: translate(0, 0);
+            }
+
+            50% {
+                transform: translate(-2%, -2%);
+            }
+        }
+
+        /* Glassmorphism */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            border-radius: 24px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+        }
+
+        .glass-dark {
+            background: rgba(255, 255, 255, 0.08);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* PIN Input */
+        .pin-input {
+            width: 60px;
+            height: 70px;
+            font-size: 28px;
+            text-align: center;
+            border-radius: 16px;
+            border: 2px solid rgba(139, 92, 246, 0.3);
+            background: rgba(255, 255, 255, 0.9);
+            transition: all 0.2s ease;
+        }
+
+        .pin-input:focus {
+            border-color: #8b5cf6;
+            box-shadow: 0 0 0 4px rgba(139, 92, 246, 0.2);
+            outline: none;
+        }
+
+        /* Session cards */
+        .session-card {
+            background: white;
+            border-radius: 16px;
+            transition: all 0.2s ease;
+            border: 1px solid #e5e7eb;
+        }
+
+        .session-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1);
+            border-color: #a78bfa;
+        }
+
+        /* Stats cards */
+        .stat-card {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(99, 102, 241, 0.1));
+            border-radius: 16px;
+            padding: 20px;
+            border: 1px solid rgba(139, 92, 246, 0.2);
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+            opacity: 0;
+        }
+
+        .delay-1 {
+            animation-delay: 0.1s;
+        }
+
+        .delay-2 {
+            animation-delay: 0.2s;
+        }
+
+        .delay-3 {
+            animation-delay: 0.3s;
+        }
+
+        /* Gradient header */
+        .gradient-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        /* Level badges */
+        .level-low {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .level-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .level-high {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        /* Floating orbs */
+        .orb {
+            position: absolute;
+            border-radius: 50%;
+            filter: blur(60px);
+            opacity: 0.4;
+            animation: float 6s ease-in-out infinite;
+        }
+
+        @keyframes float {
+
+            0%,
+            100% {
+                transform: translateY(0) scale(1);
+            }
+
+            50% {
+                transform: translateY(-20px) scale(1.05);
+            }
+        }
+    </style>
+</head>
+
+<body class="font-sans">
+    <!-- PIN Gate -->
+    <div id="pinGate" class="dashboard-bg flex items-center justify-center p-4">
+        <!-- Floating orbs -->
+        <div class="orb w-64 h-64 bg-purple-500" style="top: 10%; left: 10%;"></div>
+        <div class="orb w-48 h-48 bg-indigo-500" style="bottom: 20%; right: 15%; animation-delay: -3s;"></div>
+
+        <div class="glass-card p-10 max-w-md w-full text-center relative z-10 fade-in">
+            <div
+                class="w-20 h-20 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-3xl flex items-center justify-center mx-auto mb-8 shadow-lg">
+                <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+            </div>
+            <h1 class="text-3xl font-display font-bold text-gray-800 mb-2">Parent Area</h1>
+            <p class="text-gray-500 mb-8">Enter your 4-digit PIN to access reports</p>
+
+            <div id="pinError" class="hidden bg-red-50 text-red-600 px-4 py-3 rounded-xl mb-6 text-sm font-medium">
+            </div>
+
+            <div class="flex justify-center gap-3 mb-8">
+                <input type="password" maxlength="1" class="pin-input" data-index="0">
+                <input type="password" maxlength="1" class="pin-input" data-index="1">
+                <input type="password" maxlength="1" class="pin-input" data-index="2">
+                <input type="password" maxlength="1" class="pin-input" data-index="3">
+            </div>
+
+            <p class="text-gray-400 text-sm mb-6">Default PIN: 1234</p>
+
+            <a href="/play"
+                class="inline-flex items-center gap-2 text-purple-600 hover:text-purple-700 font-medium transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                </svg>
+                Back to Games
+            </a>
+        </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div id="mainDashboard" class="hidden min-h-screen bg-gradient-to-br from-slate-50 via-purple-50 to-indigo-50">
+        <!-- Header -->
+        <header class="gradient-header text-white px-6 py-6 shadow-lg">
+            <div class="max-w-5xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 bg-white/20 rounded-2xl flex items-center justify-center backdrop-blur">
+                        <svg class="w-6 h-6 text-white" fill="currentColor" viewBox="0 0 24 24">
+                            <path
+                                d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-2xl font-display font-bold">Parent Dashboard</h1>
+                        <p class="text-white/70 text-sm">View behavioral insights and reports</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <a href="/play"
+                        class="px-4 py-2 bg-white/20 rounded-xl text-sm font-medium hover:bg-white/30 transition backdrop-blur">
+                        🎮 Child Mode
+                    </a>
+                    <button id="logoutBtn"
+                        class="w-10 h-10 bg-white/20 rounded-xl flex items-center justify-center hover:bg-white/30 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <main class="max-w-5xl mx-auto px-6 py-8 space-y-6">
+            <!-- Disclaimer -->
+            <div class="bg-amber-50 border-2 border-amber-200 rounded-2xl p-5 fade-in">
+                <div class="flex gap-4">
+                    <span class="text-3xl">⚠️</span>
+                    <div>
+                        <h3 class="font-display font-bold text-amber-900 mb-1">Important Reminder</h3>
+                        <p class="text-amber-800 text-sm">PlayPulse provides <strong>behavioral observations
+                                only</strong>.
+                            These are NOT medical or psychological diagnoses. Consult a healthcare professional for any
+                            concerns.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="grid md:grid-cols-2 gap-4 fade-in delay-1">
+                <!-- Comprehensive Report Card -->
+                <a href="/report.html" class="session-card p-6 flex items-center gap-4 group">
+                    <div
+                        class="w-14 h-14 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-2xl flex items-center justify-center text-2xl shadow-lg group-hover:scale-105 transition">
+                        📊
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-display font-bold text-gray-800 text-lg">Behavioral Report</h3>
+                        <p class="text-gray-500 text-sm">View comprehensive analysis across all games</p>
+                    </div>
+                    <svg class="w-6 h-6 text-purple-400 group-hover:translate-x-1 transition" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+
+                <!-- Adventure Map -->
+                <a href="/adventure.html" class="session-card p-6 flex items-center gap-4 group">
+                    <div
+                        class="w-14 h-14 bg-gradient-to-br from-emerald-400 to-teal-500 rounded-2xl flex items-center justify-center text-2xl shadow-lg group-hover:scale-105 transition">
+                        🗺️
+                    </div>
+                    <div class="flex-1">
+                        <h3 class="font-display font-bold text-gray-800 text-lg">Adventure Map</h3>
+                        <p class="text-gray-500 text-sm">View your child's game journey progress</p>
+                    </div>
+                    <svg class="w-6 h-6 text-emerald-400 group-hover:translate-x-1 transition" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+                    </svg>
+                </a>
+            </div>
+
+            <!-- Stats Overview -->
+            <div id="statsSection" class="hidden fade-in delay-2">
+                <h2 class="font-display font-bold text-gray-800 text-xl mb-4">Overview</h2>
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="statsGrid">
+                    <!-- Stats populated by JS -->
+                </div>
+            </div>
+
+
+        </main>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // PIN handling
+        const PARENT_PIN = localStorage.getItem('playpulse_parent_pin') || '1234';
+        const pinInputs = document.querySelectorAll('.pin-input');
+
+        pinInputs.forEach((input, index) => {
+            input.addEventListener('input', (e) => {
+                e.target.value = e.target.value.slice(0, 1);
+                if (e.target.value.length === 1) {
+                    if (index < pinInputs.length - 1) {
+                        pinInputs[index + 1].focus();
+                    } else {
+                        e.target.blur();
+                    }
+                    checkPin();
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (!/^[0-9]$/.test(e.key) && !['Backspace', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                    e.preventDefault();
+                }
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    pinInputs[index - 1].focus();
+                }
+            });
+
+            input.addEventListener('paste', (e) => {
+                e.preventDefault();
+                const pasted = e.clipboardData.getData('text').slice(0, 4);
+                pasted.split('').forEach((char, i) => {
+                    if (pinInputs[i] && /^[0-9]$/.test(char)) {
+                        pinInputs[i].value = char;
+                    }
+                });
+                checkPin();
+            });
+        });
+
+        function checkPin() {
+            const entered = Array.from(pinInputs).map(i => i.value).join('');
+            if (entered.length === 4) {
+                if (entered === PARENT_PIN) {
+                    showDashboard();
+                } else {
+                    document.getElementById('pinError').textContent = 'Incorrect PIN. Please try again.';
+                    document.getElementById('pinError').classList.remove('hidden');
+                    pinInputs.forEach(input => {
+                        input.classList.add('border-red-500');
+                        input.value = '';
+                    });
+                    pinInputs[0].focus();
+                    setTimeout(() => pinInputs.forEach(input => input.classList.remove('border-red-500')), 500);
+                }
+            }
+        }
+
+        function showDashboard() {
+            document.getElementById('pinGate').classList.add('hidden');
+            document.getElementById('mainDashboard').classList.remove('hidden');
+            loadSessions();
+        }
+
+        async function loadSessions() {
+            const childId = window.PlayPulseAPI ? window.PlayPulseAPI.getChildId() : localStorage.getItem('playpulse_child_id');
+
+            if (!childId) {
+                // No child selected, stats remain hidden
+                return;
+            }
+
+            try {
+                const apiUrl = window.PlayPulseAPI ? window.PlayPulseAPI.API_BASE_URL : 'http://localhost:5000/api';
+                const res = await fetch(`${apiUrl}/reports/child/${childId}`);
+                const data = await res.json();
+
+                if (!data.success || !data.reports || data.reports.length === 0) {
+                    // No reports, stats remain hidden
+                    return;
+                }
+
+                // Show stats section
+                document.getElementById('statsSection').classList.remove('hidden');
+                renderStats(data.reports);
+
+            } catch (error) {
+                console.error('Failed to load sessions:', error);
+            }
+        }
+
+        function renderStats(reports) {
+            const grid = document.getElementById('statsGrid');
+            const avgScore = Math.round(reports.reduce((sum, r) => sum + (r.stress_score || 0), 0) / reports.length);
+            const games = new Set(reports.map(r => r.game_id)).size;
+
+            grid.innerHTML = `
+                <div class="stat-card">
+                    <div class="text-3xl font-bold text-purple-600">${reports.length}</div>
+                    <div class="text-sm text-gray-600">Sessions</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-3xl font-bold text-purple-600">${games}</div>
+                    <div class="text-sm text-gray-600">Games Played</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-3xl font-bold text-purple-600">${avgScore}</div>
+                    <div class="text-sm text-gray-600">Avg Score</div>
+                </div>
+                <div class="stat-card">
+                    <div class="text-3xl font-bold text-green-500">Good</div>
+                    <div class="text-sm text-gray-600">Overall</div>
+                </div>
+            `;
+        }
+
+        // Initialize
+        pinInputs[0].focus();
+
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            window.location.href = '/play';
+        });
+    </script>
+</body>
+
+</html>

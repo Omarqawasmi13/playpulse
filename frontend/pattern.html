@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pattern Memory - PlayPulse Game</title>
+    <meta name="description" content="Pattern Memory cognitive game for behavioral observation.">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        game: {
+                            bg: '#0f0518',
+                            card: '#1a0a2e',
+                            accent: '#f59e0b',
+                        }
+                    },
+                    fontFamily: {
+                        display: ['Fredoka', 'sans-serif'],
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+
+    <!-- Premium Game Styles -->
+    <link rel="stylesheet" href="/css/game-styles.css">
+
+    <style>
+        /* Neon city theme */
+        :root {
+            --bg-dark: #0f0518;
+            --bg-mid: #1a0a2e;
+            --game-primary: #f59e0b;
+            --game-secondary: #fb923c;
+        }
+
+        .game-bg-neon {
+            background: linear-gradient(180deg, #0f0518 0%, #1a0a2e 50%, #0f0518 100%);
+            min-height: 100vh;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Neon grid lines */
+        .game-bg-neon::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background-image:
+                linear-gradient(rgba(245, 158, 11, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(245, 158, 11, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            animation: gridMove 10s linear infinite;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        @keyframes gridMove {
+            0% {
+                transform: perspective(500px) rotateX(60deg) translateY(0);
+            }
+
+            100% {
+                transform: perspective(500px) rotateX(60deg) translateY(40px);
+            }
+        }
+
+        /* Pattern tiles */
+        .pattern-tile {
+            border-radius: 20px;
+            position: relative;
+            transition: all 0.15s ease;
+            cursor: pointer;
+            overflow: hidden;
+        }
+
+        .pattern-tile::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent);
+            border-radius: 20px;
+        }
+
+        .pattern-tile:hover:not(:disabled) {
+            transform: scale(1.05);
+        }
+
+        .pattern-tile:active:not(:disabled) {
+            transform: scale(0.95);
+        }
+
+        .pattern-tile.active {
+            filter: brightness(2);
+            box-shadow: 0 0 40px currentColor, 0 0 60px currentColor;
+        }
+
+        /* Tile colors */
+        .tile-red {
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: #ef4444;
+        }
+
+        .tile-blue {
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #3b82f6;
+        }
+
+        .tile-green {
+            background: linear-gradient(135deg, #22c55e, #16a34a);
+            color: #22c55e;
+        }
+
+        .tile-yellow {
+            background: linear-gradient(135deg, #eab308, #ca8a04);
+            color: #eab308;
+        }
+
+        .tile-purple {
+            background: linear-gradient(135deg, #a855f7, #9333ea);
+            color: #a855f7;
+        }
+
+        .tile-orange {
+            background: linear-gradient(135deg, #f97316, #ea580c);
+            color: #f97316;
+        }
+
+        .tile-pink {
+            background: linear-gradient(135deg, #ec4899, #db2777);
+            color: #ec4899;
+        }
+
+        .tile-cyan {
+            background: linear-gradient(135deg, #06b6d4, #0891b2);
+            color: #06b6d4;
+        }
+
+        .tile-lime {
+            background: linear-gradient(135deg, #84cc16, #65a30d);
+            color: #84cc16;
+        }
+
+        /* Progress ring */
+        .progress-ring {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 6px;
+            background: linear-gradient(90deg, #f59e0b, #fb923c);
+            border-radius: 6px;
+            transition: width 0.3s ease;
+        }
+
+        /* Level badge */
+        .level-badge {
+            background: linear-gradient(135deg, #f59e0b, #fb923c);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Instruction text */
+        .instruction-text {
+            transition: all 0.3s ease;
+        }
+
+        .instruction-text.success {
+            color: #22c55e !important;
+        }
+
+        .instruction-text.error {
+            color: #ef4444 !important;
+        }
+    </style>
+</head>
+
+<body class="font-sans min-h-screen game-bg-neon text-white overflow-x-hidden">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="fixed inset-0 game-bg-neon flex items-center justify-center z-50">
+        <div class="text-center content-layer">
+            <div class="loader-premium mx-auto mb-6"></div>
+            <p class="text-xl font-medium text-white/80">Getting ready to play...</p>
+            <p class="text-sm text-white/50 mt-2">🧩 Pattern Memory</p>
+        </div>
+    </div>
+
+    <!-- Game Container -->
+    <div id="gameContainer" class="hidden content-layer">
+        <!-- Header -->
+        <header class="glass-header px-6 py-4 sticky top-0 z-20">
+            <div class="max-w-4xl mx-auto flex items-center justify-between">
+                <div class="flex items-center gap-4">
+                    <a href="/play"
+                        class="w-10 h-10 glass-card-sm flex items-center justify-center hover:scale-110 transition">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                        </svg>
+                    </a>
+                    <div>
+                        <h1 class="text-xl font-display font-bold"
+                            style="background: linear-gradient(135deg, #f59e0b, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                            🧩 Pattern Memory</h1>
+                        <p class="text-xs text-white/50">Remember the sequence!</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <button
+                        class="sound-toggle w-10 h-10 glass-card-sm flex items-center justify-center text-xl hover:scale-110 transition"
+                        title="Sound On">🔊</button>
+                    <div class="flex items-center gap-6">
+                        <div class="stat-display">
+                            <div class="label">Level</div>
+                            <div id="levelDisplay" class="value"
+                                style="background: linear-gradient(135deg, #f59e0b, #fb923c); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">
+                                1</div>
+                        </div>
+                        <div class="stat-display">
+                            <div class="label">Score</div>
+                            <div id="scoreDisplay" class="text-2xl font-bold text-white">0</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Instructions -->
+        <div class="text-center py-6 content-layer">
+            <p id="instruction" class="instruction-text text-xl text-white/70 font-medium">Watch the pattern carefully!
+            </p>
+        </div>
+
+        <!-- Game Area -->
+        <main class="px-6 py-4 content-layer">
+            <div class="max-w-md mx-auto">
+                <!-- Pattern Grid -->
+                <div id="patternGrid" class="grid grid-cols-3 gap-4 mb-8">
+                    <button class="pattern-tile tile-red aspect-square disabled:opacity-50" data-index="0"></button>
+                    <button class="pattern-tile tile-blue aspect-square disabled:opacity-50" data-index="1"></button>
+                    <button class="pattern-tile tile-green aspect-square disabled:opacity-50" data-index="2"></button>
+                    <button class="pattern-tile tile-yellow aspect-square disabled:opacity-50" data-index="3"></button>
+                    <button class="pattern-tile tile-purple aspect-square disabled:opacity-50" data-index="4"></button>
+                    <button class="pattern-tile tile-orange aspect-square disabled:opacity-50" data-index="5"></button>
+                    <button class="pattern-tile tile-pink aspect-square disabled:opacity-50" data-index="6"></button>
+                    <button class="pattern-tile tile-cyan aspect-square disabled:opacity-50" data-index="7"></button>
+                    <button class="pattern-tile tile-lime aspect-square disabled:opacity-50" data-index="8"></button>
+                </div>
+
+                <!-- Progress -->
+                <div class="progress-ring p-4 mb-6">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-white/50 text-sm font-medium">Pattern Progress</span>
+                        <span id="progressText" class="text-sm font-bold" style="color: #f59e0b;">0/3</span>
+                    </div>
+                    <div class="h-2 bg-white/10 rounded-full overflow-hidden">
+                        <div id="progressBar" class="progress-fill" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <!-- Stats -->
+                <div class="grid grid-cols-3 gap-4">
+                    <div class="glass-card-sm p-4 text-center">
+                        <div class="text-xs text-white/50 uppercase tracking-wide mb-1">Best</div>
+                        <div id="bestLevel" class="text-xl font-bold" style="color: #f59e0b;">0</div>
+                    </div>
+                    <div class="glass-card-sm p-4 text-center">
+                        <div class="text-xs text-white/50 uppercase tracking-wide mb-1">Correct</div>
+                        <div id="correctCount" class="text-xl font-bold text-green-400">0</div>
+                    </div>
+                    <div class="glass-card-sm p-4 text-center">
+                        <div class="text-xs text-white/50 uppercase tracking-wide mb-1">Errors</div>
+                        <div id="errorCount" class="text-xl font-bold text-red-400">0</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script src="/js/app.js"></script>
+    <script src="/js/sounds.js"></script>
+    <script src="/js/celebration.js"></script>
+    <script src="/js/pattern.js"></script>
+</body>
+
+</html>

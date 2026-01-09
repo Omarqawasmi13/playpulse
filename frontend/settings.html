@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - PlayPulse</title>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+    </style>
+</head>
+
+<body class="font-sans min-h-screen bg-gray-50">
+    <!-- Header -->
+    <header class="bg-white shadow-sm">
+        <div class="max-w-2xl mx-auto px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <a href="/dashboard" class="text-gray-500 hover:text-gray-700 transition">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                </a>
+                <h1 class="text-xl font-bold text-gray-800">Settings</h1>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-2xl mx-auto px-6 py-8">
+        <!-- Success/Error Messages -->
+        <div id="successMessage"
+            class="hidden bg-green-50 border border-green-200 text-green-700 px-4 py-3 rounded-xl mb-6">
+            <span id="successText"></span>
+        </div>
+        <div id="errorMessage" class="hidden bg-red-50 border border-red-200 text-red-700 px-4 py-3 rounded-xl mb-6">
+            <span id="errorText"></span>
+        </div>
+
+        <!-- Email Settings -->
+        <div class="bg-white rounded-2xl shadow-sm mb-6">
+            <div class="p-6 border-b border-gray-100">
+                <h2 class="text-lg font-semibold text-gray-800">Email Address</h2>
+                <p class="text-gray-500 text-sm">Update your email for account login</p>
+            </div>
+            <div class="p-6">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Current Email</label>
+                    <input type="email" id="currentEmail" disabled
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl bg-gray-50 text-gray-500">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">New Email</label>
+                    <input type="email" id="newEmail"
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                        placeholder="Enter new email">
+                </div>
+                <button id="updateEmailBtn"
+                    class="px-6 py-3 bg-purple-600 text-white rounded-xl font-medium hover:bg-purple-700 transition">
+                    Update Email
+                </button>
+            </div>
+        </div>
+
+        <!-- Password Settings -->
+        <div class="bg-white rounded-2xl shadow-sm mb-6">
+            <div class="p-6 border-b border-gray-100">
+                <h2 class="text-lg font-semibold text-gray-800">Password</h2>
+                <p class="text-gray-500 text-sm">Change your account password</p>
+            </div>
+            <div class="p-6">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Current Password</label>
+                    <input type="password" id="currentPassword"
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                        placeholder="Enter current password">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">New Password</label>
+                    <input type="password" id="newPassword"
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                        placeholder="Enter new password" minlength="6">
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Confirm New Password</label>
+                    <input type="password" id="confirmPassword"
+                        class="w-full px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                        placeholder="Confirm new password">
+                </div>
+                <button id="updatePasswordBtn"
+                    class="px-6 py-3 bg-purple-600 text-white rounded-xl font-medium hover:bg-purple-700 transition">
+                    Update Password
+                </button>
+            </div>
+        </div>
+
+        <!-- PIN Settings -->
+        <div class="bg-white rounded-2xl shadow-sm mb-6">
+            <div class="p-6 border-b border-gray-100">
+                <h2 class="text-lg font-semibold text-gray-800">Parent PIN</h2>
+                <p class="text-gray-500 text-sm">4-digit PIN to access parent dashboard (keeps kids out!)</p>
+            </div>
+            <div class="p-6">
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Current PIN</label>
+                    <div class="flex gap-2" id="currentPinInputs">
+                        <input type="password" maxlength="1"
+                            class="pin-input w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                            data-group="current" data-index="0">
+                        <input type="password" maxlength="1"
+                            class="pin-input w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                            data-group="current" data-index="1">
+                        <input type="password" maxlength="1"
+                            class="pin-input w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                            data-group="current" data-index="2">
+                        <input type="password" maxlength="1"
+                            class="pin-input w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                            data-group="current" data-index="3">
+                    </div>
+                </div>
+                <div class="mb-4">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">New PIN</label>
+                    <div class="flex gap-2" id="newPinInputs">
+                        <input type="password" maxlength="1"
+                            class="pin-input w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                            data-group="new" data-index="0">
+                        <input type="password" maxlength="1"
+                            class="pin-input w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                            data-group="new" data-index="1">
+                        <input type="password" maxlength="1"
+                            class="pin-input w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                            data-group="new" data-index="2">
+                        <input type="password" maxlength="1"
+                            class="pin-input w-14 h-14 text-center text-2xl font-bold border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none"
+                            data-group="new" data-index="3">
+                    </div>
+                </div>
+                <button id="updatePinBtn"
+                    class="px-6 py-3 bg-purple-600 text-white rounded-xl font-medium hover:bg-purple-700 transition">
+                    Update PIN
+                </button>
+            </div>
+        </div>
+
+        <!-- Child Management -->
+        <div class="bg-white rounded-2xl shadow-sm">
+            <div class="p-6 border-b border-gray-100">
+                <h2 class="text-lg font-semibold text-gray-800">Children</h2>
+                <p class="text-gray-500 text-sm">Manage child profiles</p>
+            </div>
+            <div class="p-6">
+                <div id="childrenList" class="space-y-3 mb-4">
+                    <!-- Children will be loaded here -->
+                </div>
+                <div class="flex gap-2">
+                    <input type="text" id="newChildName" placeholder="Child name"
+                        class="flex-1 px-4 py-3 border border-gray-200 rounded-xl focus:ring-2 focus:ring-purple-500 focus:border-transparent outline-none">
+                    <button id="addChildBtn"
+                        class="px-6 py-3 bg-purple-600 text-white rounded-xl font-medium hover:bg-purple-700 transition">
+                        Add
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Get PIN from localStorage or default
+        let currentPin = localStorage.getItem('playpulse_parent_pin') || '1234';
+
+        // Load user data
+        async function loadUserData() {
+            try {
+                const res = await fetch('/api/auth/me', { credentials: 'include' });
+                const data = await res.json();
+
+                if (!data.success || !data.authenticated) {
+                    window.location.href = '/login';
+                    return;
+                }
+
+                document.getElementById('currentEmail').value = data.user.email || '';
+
+                // Load children
+                loadChildren();
+            } catch (err) {
+                window.location.href = '/login';
+            }
+        }
+
+        async function loadChildren() {
+            try {
+                const res = await fetch('/api/auth/children', { credentials: 'include' });
+                const data = await res.json();
+
+                const container = document.getElementById('childrenList');
+
+                if (!data.success || !data.children || data.children.length === 0) {
+                    container.innerHTML = '<p class="text-gray-500 text-sm">No children added yet.</p>';
+                    return;
+                }
+
+                container.innerHTML = data.children.map(child => `
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-xl">
+                        <span class="font-medium text-gray-800">${child.name}</span>
+                        <span class="text-xs text-gray-400">ID: ${child.id.slice(0, 8)}...</span>
+                    </div>
+                `).join('');
+            } catch (err) {
+                console.error('Failed to load children:', err);
+            }
+        }
+
+        // PIN input handling
+        document.querySelectorAll('.pin-input').forEach((input, idx, allInputs) => {
+            const group = input.dataset.group;
+            const groupInputs = document.querySelectorAll(`.pin-input[data-group="${group}"]`);
+            const index = parseInt(input.dataset.index);
+
+            input.addEventListener('input', (e) => {
+                e.target.value = e.target.value.replace(/[^0-9]/g, '').slice(0, 1);
+
+                if (e.target.value.length === 1 && index < groupInputs.length - 1) {
+                    groupInputs[index + 1].focus();
+                }
+            });
+
+            input.addEventListener('keydown', (e) => {
+                if (!/^[0-9]$/.test(e.key) && !['Backspace', 'Tab', 'ArrowLeft', 'ArrowRight'].includes(e.key)) {
+                    e.preventDefault();
+                }
+                if (e.key === 'Backspace' && !e.target.value && index > 0) {
+                    groupInputs[index - 1].focus();
+                }
+            });
+        });
+
+        // Update Email
+        document.getElementById('updateEmailBtn').addEventListener('click', async () => {
+            const newEmail = document.getElementById('newEmail').value.trim();
+
+            if (!newEmail) {
+                showError('Please enter a new email');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/update-email', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ email: newEmail })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    showSuccess('Email updated successfully!');
+                    document.getElementById('currentEmail').value = newEmail;
+                    document.getElementById('newEmail').value = '';
+                } else {
+                    showError(data.error || 'Failed to update email');
+                }
+            } catch (err) {
+                showError('Failed to update email');
+            }
+        });
+
+        // Update Password
+        document.getElementById('updatePasswordBtn').addEventListener('click', async () => {
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!currentPassword || !newPassword) {
+                showError('Please fill in all password fields');
+                return;
+            }
+
+            if (newPassword.length < 6) {
+                showError('New password must be at least 6 characters');
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showError('New passwords do not match');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/update-password', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({
+                        current_password: currentPassword,
+                        new_password: newPassword
+                    })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    showSuccess('Password updated successfully!');
+                    document.getElementById('currentPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                } else {
+                    showError(data.error || 'Failed to update password');
+                }
+            } catch (err) {
+                showError('Failed to update password');
+            }
+        });
+
+        // Update PIN (stored locally)
+        document.getElementById('updatePinBtn').addEventListener('click', () => {
+            const currentInputs = document.querySelectorAll('.pin-input[data-group="current"]');
+            const newInputs = document.querySelectorAll('.pin-input[data-group="new"]');
+
+            const enteredCurrent = Array.from(currentInputs).map(i => i.value).join('');
+            const enteredNew = Array.from(newInputs).map(i => i.value).join('');
+
+            if (enteredCurrent.length !== 4) {
+                showError('Please enter your current 4-digit PIN');
+                return;
+            }
+
+            if (enteredNew.length !== 4) {
+                showError('Please enter a new 4-digit PIN');
+                return;
+            }
+
+            if (enteredCurrent !== currentPin) {
+                showError('Current PIN is incorrect');
+                return;
+            }
+
+            // Save new PIN
+            localStorage.setItem('playpulse_parent_pin', enteredNew);
+            currentPin = enteredNew;
+
+            // Clear inputs
+            [...currentInputs, ...newInputs].forEach(i => i.value = '');
+
+            showSuccess('PIN updated successfully!');
+        });
+
+        // Add Child
+        document.getElementById('addChildBtn').addEventListener('click', async () => {
+            const name = document.getElementById('newChildName').value.trim();
+
+            if (!name) {
+                showError('Please enter a child name');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/auth/children', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    credentials: 'include',
+                    body: JSON.stringify({ name })
+                });
+
+                const data = await res.json();
+
+                if (data.success) {
+                    showSuccess('Child added successfully!');
+                    document.getElementById('newChildName').value = '';
+                    loadChildren();
+                } else {
+                    showError(data.error || 'Failed to add child');
+                }
+            } catch (err) {
+                showError('Failed to add child');
+            }
+        });
+
+        function showSuccess(message) {
+            const el = document.getElementById('successMessage');
+            document.getElementById('successText').textContent = message;
+            el.classList.remove('hidden');
+            document.getElementById('errorMessage').classList.add('hidden');
+
+            setTimeout(() => el.classList.add('hidden'), 5000);
+        }
+
+        function showError(message) {
+            const el = document.getElementById('errorMessage');
+            document.getElementById('errorText').textContent = message;
+            el.classList.remove('hidden');
+            document.getElementById('successMessage').classList.add('hidden');
+
+            setTimeout(() => el.classList.add('hidden'), 5000);
+        }
+
+        loadUserData();
+    </script>
+</body>
+
+</html>
